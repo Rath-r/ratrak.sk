@@ -17,7 +17,7 @@ export function navigation(lang, pathname) {
       { key: "H", label: sk ? "Domov" : "Home", href: home },
       { key: "A", label: sk ? "O mne" : "About", href: home + "/#about" },
       { key: "P", label: sk ? "Projekty" : "Projects", href: home + "/#projects" },
-      { key: "W", label: sk ? "Weby" : "Websites", href: home + "/#websites" },
+      { key: "W", label: "Studio", href: home + "/studio" },
       { key: "T", label: sk ? "Výuka" : "Teaching", href: home + "/teaching" },
       { key: "L", label: "Logbook", href: home + "/logbook" },
     ],

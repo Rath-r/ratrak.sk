@@ -1,0 +1,47 @@
+---
+import { studio } from "../content/studio.js";
+import type { featured } from "../content/portfolio";
+
+interface Props {
+  lang: "sk" | "en";
+  projects: typeof featured;
+  compact?: boolean;
+}
+const { lang, projects, compact } = Astro.props;
+---
+<div class:list={["portfolio", { compact }]}>
+  {projects.map(project => (
+    <article id={project.id}>
+      {project.image && (
+        <img src={project.image.src} alt={project.image.alt[lang]}
+          width={project.image.width} height={project.image.height} loading="lazy" />
+      )}
+      <h3>
+        {project.status === "live" && project.url
+          ? <a href={project.url} target="_blank" rel="noreferrer">{project.name} ↗</a>
+          : project.name}
+      </h3>
+      {project.status === "in-development" && <small>{studio[lang].development}</small>}
+      {project.description && <p>{project.description[lang]}</p>}
+      {project.contribution && <p>{project.contribution[lang]}</p>}
+      {(project.year || project.technologies?.length) && (
+        <small>{[project.year, ...(project.technologies ?? [])].filter(Boolean).join(" · ")}</small>
+      )}
+    </article>
+  ))}
+</div>
+
+<style>
+  .portfolio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6%; }
+  article { border-top: var(--rule); padding-block: 24px; overflow-wrap: anywhere; }
+  img { display: block; width: 100%; height: auto; margin-bottom: 18px; }
+  h3 { font-size: 19px; letter-spacing: -.02em; margin: 0; }
+  a { color: var(--accent); }
+  p, small { display: block; margin: 10px 0 0; color: var(--muted); }
+  .compact { display: block; }
+  .compact article { padding-block: 14px; }
+  .compact img { max-width: 240px; }
+  @media (max-width: 700px) {
+    .portfolio { display: block; }
+  }
+</style>

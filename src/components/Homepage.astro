@@ -1,8 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { building } from "../content/building.js";
-import { websites as skSites } from "../content/websites-sk.js";
-import { websites as enSites } from "../content/websites.js";
+import Portfolio from "./Portfolio.astro";
+import { featured } from "../content/portfolio";
 import { logbook as skNotes } from "../content/logbook-sk.js";
 import { logbook as enNotes } from "../content/logbook.js";
 import { projects as skProjects } from "../content/projects-sk.js";
@@ -12,7 +12,6 @@ import { navigation } from "../content/navigation.js";
 const { lang } = Astro.props;
 const sk = lang === "sk";
 const nav = navigation(lang, Astro.url.pathname);
-const sites = sk ? skSites : enSites;
 const notes = sk ? skNotes : enNotes;
 const [ratrak, github] = sk ? skProjects : enProjects;
 const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I create.", "I code.", "I experiment."];
@@ -48,17 +47,9 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
     </section>
 
     <section id="websites" data-ratrak="websites">
-      <h2>{sk ? "Vybrané weby pre klientov" : "Selected professional work"}</h2>
-      <div class="work">
-        {sites.map(site => (
-          <article>
-            {site.screenshot && <img src={site.screenshot.src} alt={site.screenshot.alt}
-              width={site.screenshot.width} height={site.screenshot.height} loading="lazy" />}
-            <h3><a href={site.links[0].href} target="_blank" rel="noreferrer">{site.title} ↗</a></h3>
-            <p>{site.description}</p>
-          </article>
-        ))}
-      </div>
+      <h2>{sk ? "Vybrané projekty pre klientov" : "Selected professional work"}</h2>
+      <Portfolio lang={lang} projects={featured} />
+      <a href={`/${lang}/studio`}>{sk ? "Studio – služby a spolupráca" : "Studio – services and collaboration"} →</a>
     </section>
 
     <section class="split">
@@ -142,13 +133,10 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
   h2 { font-size: clamp(27px, 3vw, 36px); letter-spacing: -.035em; line-height: 1.16; margin: 0 0 28px; }
   h3 { font-size: 19px; margin: 0; letter-spacing: -.02em; }
   .row { display: grid; grid-template-columns: 21% 1fr auto; align-items: baseline; gap: 16px; padding-block: 18px; }
-  .row + .row, .work article { border-top: var(--rule); }
-  .row p, .work p { margin: 0; }
-  .work, .split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6%; }
-  .work article { padding-block: 24px; }
-  .work img { display: block; margin-bottom: 18px; }
-  .work h3, .split h3 { margin-bottom: 10px; }
-  .split { grid-template-columns: 34% 1fr; }
+  .row + .row { border-top: var(--rule); }
+  .row p { margin: 0; }
+  .split { display: grid; grid-template-columns: 34% 1fr; column-gap: 6%; }
+  .split h3 { margin-bottom: 10px; }
   .split p { font-size: 18px; margin-bottom: 18px; }
   .email { font-size: 22px; }
   footer { padding-block: 30px; font-size: 14px; }
@@ -159,7 +147,7 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
     .row p { grid-column: 1 / -1; grid-row: 2; }
   }
   @media (max-width: 700px) {
-    .intro, .work, .split { display: block; }
+    .intro, .split { display: block; }
     h1 { font-size: 9.6vw; }
     img { margin: 26px auto -24px; max-width: 290px; }
     .actions, footer { gap: 12px; font-size: 14px; }
