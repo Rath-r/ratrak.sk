@@ -4,7 +4,7 @@
   --panel: #0f1620;
   --text: #e6edf3;
   --muted: #9aa4b2;
-  --accent: #4cff7a;
+  --accent: #AD9ACD;
 
   --maxw: 980px;
   --pad: 24px;
@@ -106,7 +106,7 @@ p {
   inset: 0 0 0 auto;
   width: min(360px, calc(100vw - 72px));
   height: 100vh;
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  background: var(--panel);
   color: var(--text);
   margin: 0 0 0 auto;
   max-width: none;
@@ -114,7 +114,6 @@ p {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 18px 16px;
-  backdrop-filter: blur(10px);
   border: 1px solid rgb(255 255 255 / 10%);
 }
 
@@ -257,21 +256,21 @@ button.kbd-hint {
 
 .ratrak-btn[data-active="true"] .ratrak-sprite {
   transform: scale(1.08);
-  filter: drop-shadow(0 0 6px rgba(76, 255, 122, 0.45))
-    drop-shadow(0 0 14px rgba(76, 255, 122, 0.25));
+  filter: drop-shadow(0 0 6px rgba(173, 154, 205, 0.45))
+    drop-shadow(0 0 14px rgba(173, 154, 205, 0.25));
 }
 
 .ratrak-btn[data-state="move"] .ratrak-sprite {
   transform: translateX(-1px) scale(1.03);
 }
 .ratrak-btn[data-state="blink"] .ratrak-sprite {
-  filter: drop-shadow(0 0 6px rgba(76, 255, 122, 0.35))
-    drop-shadow(0 0 12px rgba(76, 255, 122, 0.18));
+  filter: drop-shadow(0 0 6px rgba(173, 154, 205, 0.35))
+    drop-shadow(0 0 12px rgba(173, 154, 205, 0.18));
 }
 .ratrak-btn[data-state="work"] .ratrak-sprite {
   transform: scale(1.08);
-  filter: drop-shadow(0 0 6px rgba(76, 255, 122, 0.45))
-    drop-shadow(0 0 14px rgba(76, 255, 122, 0.25));
+  filter: drop-shadow(0 0 6px rgba(173, 154, 205, 0.45))
+    drop-shadow(0 0 14px rgba(173, 154, 205, 0.25));
 }
 
 /* Mobile polish */
@@ -414,8 +413,8 @@ button.kbd-hint {
 }
 
 .ratrak-btn:hover .ratrak-sprite {
-  filter: drop-shadow(0 0 6px rgba(76, 255, 122, 0.25))
-    drop-shadow(0 0 14px rgba(76, 255, 122, 0.12));
+  filter: drop-shadow(0 0 6px rgba(173, 154, 205, 0.25))
+    drop-shadow(0 0 14px rgba(173, 154, 205, 0.12));
 }
 
 .ratrak-btn:active .ratrak-sprite {
@@ -495,4 +494,14 @@ button.kbd-hint {
 
 .ratrak-btn[data-dir="left"] img {
   transform: scaleX(1);
+}
+
+.meta a, .drawer-link[aria-current], .drawer-link:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ratrak-btn, .ratrak-sprite, .ratrak-bubble {
+    transition: none;
+  }
 }
