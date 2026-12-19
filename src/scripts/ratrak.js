@@ -8,7 +8,6 @@ const defaultConfig = {
   ids: {
     btn: "ratrakBtn",
     drawer: "ratrakDrawer",
-    backdrop: "ratrakBackdrop",
     bubble: "ratrakBubble",
     bubbleText: "ratrakBubbleText",
     sprite: "ratrakSprite",
@@ -24,7 +23,6 @@ const defaultConfig = {
     durationMs: 2400,
     cooldownMs: [30_000, 90_000],
     greetChance: 0.5,
-    greetText: "> terrain stable",
     greetDurationMs: 1800,
   },
 
@@ -54,12 +52,6 @@ const defaultConfig = {
     pulseMs: 900,
   },
 
-  shortcuts: {
-    enabled: true,
-    map: { a: "#about", p: "#projects", t: "#teaching", l: "#logbook" },
-  },
-
-  drawerWidthPx: 360,
 };
 
 function mergeDeep(base, override) {
@@ -80,12 +72,13 @@ export function initRatrak(userConfig = {}) {
   // --- DOM ---
   const btn = document.getElementById(cfg.ids.btn);
   const drawer = document.getElementById(cfg.ids.drawer);
-  const backdrop = document.getElementById(cfg.ids.backdrop);
+  const sk = document.documentElement.lang === "sk";
+  const gameOff = sk ? "> herný režim vypnutý" : "> GAME MODE disabled";
   const bubble = document.getElementById(cfg.ids.bubble);
   const bubbleText = document.getElementById(cfg.ids.bubbleText);
   const spriteEl = document.getElementById(cfg.ids.sprite);
 
-  if (!btn || !drawer || !backdrop || !bubble || !bubbleText || !spriteEl) {
+  if (!btn || !drawer || !bubble || !bubbleText || !spriteEl) {
     console.warn("[ratrak] missing DOM nodes, not initializing");
     return { destroy() {} };
   }
@@ -105,7 +98,7 @@ export function initRatrak(userConfig = {}) {
   // --- Attention bob (subtle, rare) ---
   let lastBobAt = 0;
   const bobTimer = window.setInterval(() => {
-    const drawerOpen = drawer.dataset.open === "true";
+    const drawerOpen = drawer.open;
     if (drawerOpen) return;
     if (Ratrak.getState() !== "idle") return;
 
@@ -130,20 +123,17 @@ export function initRatrak(userConfig = {}) {
 
   // --- Drawer ---
   function setDrawerOpen(open) {
-    drawer.dataset.open = String(open);
-    backdrop.dataset.open = String(open);
-    drawer.setAttribute("aria-hidden", String(!open));
-    backdrop.setAttribute("aria-hidden", String(!open));
-    btn.setAttribute(
-      "aria-label",
-      open ? "Close Ratrak menu" : "Open Ratrak menu",
-    );
-
-    // Shift ratrak left on desktop so it stays visible next to drawer
-    const shift = open && !isMobile();
-    btn.dataset.shift = String(shift);
-
-    btn.dataset.active = String(open && !isMobile());
+    if (open === drawer.open) return;
+    if (open) {
+      drawer.showModal();
+      drawer.scrollTop = 0;
+    } else {
+      drawer.close();
+      btn.focus({ preventScroll: true });
+    }
+    btn.setAttribute("aria-expanded", String(open));
+    btn.dataset.shift = String(open && !isMobile());
+    btn.dataset.active = btn.dataset.shift;
   }
 
   // --- helpers for movement ---
@@ -202,7 +192,7 @@ export function initRatrak(userConfig = {}) {
 
     // občasná hláška (nie vždy)
     if (chance(0.28)) {
-      const lines = [
+      const lines = sk ? ["> bum", "> okraj trate", "> tadiaľto nie", "> hranica terénu"] : [
         "> bonk",
         "> edge detected",
         "> no exit this way",
@@ -298,11 +288,11 @@ export function initRatrak(userConfig = {}) {
 
     if (gameMode) {
       enableGameMovement();
-      showBubble("> GAME MODE enabled\n> use WASD", 2200);
+      showBubble(sk ? "> herný režim zapnutý\n> použi WASD alebo šípky" : "> GAME MODE enabled\n> use WASD or arrows", 2200);
       startMoveLoop();
     } else {
       disableGameMovement();
-      showBubble("> GAME MODE disabled", 1600);
+      showBubble(gameOff, 1600);
     }
   }
 
@@ -349,7 +339,7 @@ export function initRatrak(userConfig = {}) {
       if (idleBlinkTimer) return;
 
       idleBlinkTimer = window.setInterval(() => {
-        const drawerOpen = drawer.dataset.open === "true";
+        const drawerOpen = drawer.open;
         if (drawerOpen) return;
         if (state !== "idle") return;
 
@@ -398,7 +388,7 @@ export function initRatrak(userConfig = {}) {
     const [bMin, bMax] = cfg.spritePulse.blinkMs;
     Ratrak.pulse(
       "blink",
-      drawer.dataset.open === "true" ? 300 : randInt(bMin, bMax),
+      drawer.open ? 300 : randInt(bMin, bMax),
     );
 
     bubble.dataset.show = "true";
@@ -413,7 +403,7 @@ export function initRatrak(userConfig = {}) {
   }
 
   function maybeSay(reason = "idle") {
-    if (isMobile() && drawer.dataset.open === "true") return;
+    if (isMobile() && drawer.open) return;
     if (!canShowBubble()) return;
 
     const p = cfg.talk.prob[reason] ?? 0;
@@ -424,7 +414,7 @@ export function initRatrak(userConfig = {}) {
   }
 
   function toggleDrawer() {
-    const open = drawer.dataset.open === "true";
+    const open = drawer.open;
     setDrawerOpen(!open);
 
     Ratrak.setState(!open ? "work" : "idle", {
@@ -439,7 +429,7 @@ export function initRatrak(userConfig = {}) {
     // If in game mode, clicking can exit game mode (nice UX)
     if (gameMode) {
       disableGameMode();
-      showBubble("> GAME MODE disabled", 1400);
+      showBubble(gameOff, 1400);
       return;
     }
 
@@ -448,23 +438,40 @@ export function initRatrak(userConfig = {}) {
     toggleDrawer();
   };
 
-  const onBackdropClick = () => {
+  const dismiss = () => {
     setDrawerOpen(false);
     Ratrak.setState("idle");
   };
 
+  const onDialogClick = (event) => {
+    if (event.target.closest("a, [data-close]")) return dismiss();
+    if (event.target !== drawer) return;
+    const rect = drawer.getBoundingClientRect();
+    const { clientX: x, clientY: y } = event;
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) dismiss();
+  };
+
+  const onCancel = (event) => {
+    event.preventDefault();
+    dismiss();
+  };
+
   const onKeyDown = (e) => {
-    const open = drawer.dataset.open === "true";
+    if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey ||
+        e.altKey || e.shiftKey || e.target.isContentEditable ||
+        e.target.closest?.("input, textarea, select, [role=textbox]")) return;
 
     if (e.key === "Escape") {
-      setDrawerOpen(false);
-      Ratrak.setState("idle");
-      disableGameMode();
-      return;
+      if (gameMode) {
+        disableGameMode();
+        Ratrak.setState("idle");
+      }
+      return; // Native dialog cancel handles Escape.
     }
 
+    if (e.repeat && !gameMode) return;
     // Toggle game mode with G (works anywhere)
-    if (e.key.toLowerCase() === "g") {
+    if (!e.repeat && e.key.toLowerCase() === "g") {
       toggleGameMode();
       return;
     }
@@ -489,12 +496,16 @@ export function initRatrak(userConfig = {}) {
       return;
     }
 
-    if (!open || !cfg.shortcuts.enabled) return;
-
-    const key = e.key.toLowerCase();
-    const hash = cfg.shortcuts.map[key];
-    if (hash) location.hash = hash;
+    if (!drawer.open) return;
+    const link = Array.from(drawer.querySelectorAll("[data-shortcut]"))
+      .find((item) => item.dataset.shortcut === e.key.toUpperCase());
+    if (link) {
+      e.preventDefault();
+      link.click();
+    }
   };
+
+  const clearKeys = () => heldKeys.clear();
 
   const onKeyUp = (e) => {
     if (!gameMode) return;
@@ -514,7 +525,7 @@ export function initRatrak(userConfig = {}) {
     if (scrollLock) return;
     scrollLock = window.setTimeout(() => (scrollLock = null), 650);
 
-    if (drawer.dataset.open !== "true") {
+    if (!drawer.open) {
       Ratrak.pulse("move", cfg.spritePulse.moveMs);
     }
     maybeSay("scroll");
@@ -522,7 +533,9 @@ export function initRatrak(userConfig = {}) {
 
   // --- Start: listeners ---
   btn.addEventListener("click", onBtnClick);
-  backdrop.addEventListener("click", onBackdropClick);
+  drawer.addEventListener("click", onDialogClick);
+  drawer.addEventListener("cancel", onCancel);
+  window.addEventListener("blur", clearKeys);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("resize", onResize);
@@ -557,7 +570,7 @@ export function initRatrak(userConfig = {}) {
 
     currentSection = next;
 
-    if (drawer.dataset.open === "true") return;
+    if (drawer.open) return;
 
     switch (next) {
       case "projects":
@@ -584,7 +597,7 @@ export function initRatrak(userConfig = {}) {
   // --- NEW: idle micro-glow loop (uses blink state visuals) ---
   let lastIdleGlowAt = 0;
   const idleGlowTimer = window.setInterval(() => {
-    const drawerOpen = drawer.dataset.open === "true";
+    const drawerOpen = drawer.open;
     if (drawerOpen) return;
     if (Ratrak.getState() !== "idle") return;
 
@@ -601,14 +614,16 @@ export function initRatrak(userConfig = {}) {
 
   const onLoad = () => {
     if (chance(cfg.bubble.greetChance))
-      showBubble(cfg.bubble.greetText, cfg.bubble.greetDurationMs);
+      showBubble(sk ? "> terén stabilný" : "> terrain stable", cfg.bubble.greetDurationMs);
   };
   window.addEventListener("load", onLoad, { once: true });
 
   return {
     destroy() {
       btn.removeEventListener("click", onBtnClick);
-      backdrop.removeEventListener("click", onBackdropClick);
+      drawer.removeEventListener("click", onDialogClick);
+      drawer.removeEventListener("cancel", onCancel);
+      window.removeEventListener("blur", clearKeys);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", onResize);
