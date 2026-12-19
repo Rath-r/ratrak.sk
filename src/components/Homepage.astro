@@ -1,16 +1,14 @@
 ---
+import { featuredWork, introduction } from "../content/beyond";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { building, highlights, labCopy } from "../content/lab";
 import Portfolio from "./Portfolio.astro";
 import { featured } from "../content/portfolio";
-import { logbook as skNotes } from "../content/logbook-sk.js";
-import { logbook as enNotes } from "../content/logbook.js";
 import { navigation } from "../content/navigation.js";
 
 const { lang } = Astro.props;
 const sk = lang === "sk";
 const nav = navigation(lang, Astro.url.pathname);
-const notes = sk ? skNotes : enNotes;
 const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I create.", "I code.", "I experiment."];
 ---
 <BaseLayout lang={lang} title={sk
@@ -62,11 +60,16 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
       </div>
     </section>
 
-    <section id="logbook" class="split" data-ratrak="logbook">
-      <h2>{sk ? "Z logbooku" : "Latest from the logbook"}</h2>
+    <section id="beyond" class="split">
+      <h2>Beyond the code</h2>
       <div>
-        {notes.slice(0, 1).map(note => <article><h3>{note.title}</h3><p>{note.description}</p></article>)}
-        <a href={`/${lang}/logbook`}>{sk ? "Celý logbook" : "Read the logbook"} →</a>
+        <p>{introduction[lang]}</p>
+        <div class="actions">
+          {featuredWork.map(entry => (
+            <a href={`/${lang}/beyond-the-code#${entry.id}`}>{entry.title}</a>
+          ))}
+          <a href={`/${lang}/beyond-the-code`}>{sk ? "Celá kolekcia" : "View collection"} →</a>
+        </div>
       </div>
     </section>
 
@@ -77,9 +80,9 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
           : "I'm Lucia, a software developer and the founder of Ratrak."}</p>
         <p id="teaching" data-ratrak="teaching">
           {sk ? (
-            <>Venujem sa vývoju webových stránok, softvéru a interaktívnych aplikácií. Pracujem na komerčných zákazkách, vlastných technologických projektoch a vzdelávacích iniciatívach. Okrem vývoja sa venujem aj <a href="/sk/teaching">výučbe programovania a informatiky</a>.</>
+            <>Venujem sa vývoju webových stránok, softvéru a interaktívnych aplikácií. Pracujem na komerčných zákazkách, vlastných technologických projektoch a vzdelávacích iniciatívach. Okrem vývoja sa venujem aj výučbe programovania a informatiky.</>
           ) : (
-            <>I develop websites, software and interactive applications. My work includes commercial projects, independent technology projects and educational initiatives. Alongside software development, I <a href="/en/teaching">teach programming and computer science</a>.</>
+            <>I develop websites, software and interactive applications. My work includes commercial projects, independent technology projects and educational initiatives. Alongside software development, I teach programming and computer science.</>
           )}
         </p>
         <p>{sk ? "Zaujíma ma prepojenie technológií, dizajnu a kreatívnej tvorby. Rada objavujem nové možnosti, experimentujem s rôznymi technológiami a rozvíjam svoje zručnosti aj mimo oblasti softvérového vývoja."
