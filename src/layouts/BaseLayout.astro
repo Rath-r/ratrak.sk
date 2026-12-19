@@ -67,7 +67,9 @@ const nav = navigation(lang, Astro.url.pathname);
     <dialog id="ratrakDrawer" class="ratrak-drawer" aria-label={nav.menu}>
       <div class="drawer-title">
         <div>
-          <strong>ratrak</strong> <small>v0.1</small>
+          <a href={nav.home.href} data-shortcut={nav.home.key} aria-label={nav.home.label}>
+            <strong>ratrak</strong> <span class="kbd-hint">{nav.home.key}</span>
+          </a>
         </div>
 
         <div class="drawer-actions">
@@ -98,7 +100,7 @@ const nav = navigation(lang, Astro.url.pathname);
       <nav class="drawer-nav" aria-label={nav.menu}>
         {nav.links.map(({ href, key, label }) => (
           <a class="drawer-link" href={href} data-shortcut={key}>
-            <span>{label}</span><span class="kbd-hint">{key}</span>
+            <span>{label}</span>{key && <span class="kbd-hint">{key}</span>}
           </a>
         ))}
         <small>{nav.language}</small>
@@ -108,8 +110,6 @@ const nav = navigation(lang, Astro.url.pathname);
             {lang === code ? "✓ " : ""}{name}
           </a>
         ))}
-        <small>{nav.contact}</small>
-        <a class="drawer-link" href={`mailto:${nav.email}`}>{nav.email}</a>
       </nav>
     </dialog>
 
