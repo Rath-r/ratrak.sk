@@ -1,0 +1,38 @@
+export const studio = {
+  sk: {
+    heading: "Vývoj softvéru a kreatívne technológie.",
+    intro: "Navrhujem a vytváram digitálne riešenia – od prvotného nápadu až po funkčný produkt.",
+    servicesTitle: "Služby",
+    services: [
+      ["Softvér a aplikácie", "Nástroje na mieru, prototypy, webové aplikácie a automatizácie."],
+      ["Interaktívne riešenia", "Hry, simulácie, vzdelávacie aplikácie a kreatívne digitálne projekty."],
+      ["Vývoj webových stránok", "Prezentačné weby, e-shopy a individuálne webové riešenia."],
+      ["Technická spolupráca", "Konzultácie, údržba, rozvoj a technická podpora."],
+    ],
+    selected: "Vybrané projekty pre klientov",
+    other: "Ďalšie projekty pre klientov",
+    archive: "Archív projektov",
+    development: "Vo vývoji",
+    question: "Máte nápad na projekt?",
+    invitation: "Som otvorená jednorazovým zákazkám aj dlhodobejším spoluprácam.",
+    action: "Ozvite sa.",
+  },
+  en: {
+    heading: "Software development & creative technology.",
+    intro: "I design and build digital solutions, from the initial idea to a functional product.",
+    servicesTitle: "Services",
+    services: [
+      ["Software & applications", "Custom tools, prototypes, web applications and automation."],
+      ["Interactive solutions", "Games, simulations, educational applications and creative digital projects."],
+      ["Web development", "Business websites, e-commerce and custom web solutions."],
+      ["Technical collaboration", "Consulting, maintenance, ongoing development and technical support."],
+    ],
+    selected: "Selected client work",
+    other: "More client work",
+    archive: "Project archive",
+    development: "In development",
+    question: "Have a project in mind?",
+    invitation: "I'm open to standalone projects and long-term collaborations.",
+    action: "Get in touch.",
+  },
+};
