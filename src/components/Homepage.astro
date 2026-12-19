@@ -1,19 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { building } from "../content/building.js";
+import { building, highlights, labCopy } from "../content/lab";
 import Portfolio from "./Portfolio.astro";
 import { featured } from "../content/portfolio";
 import { logbook as skNotes } from "../content/logbook-sk.js";
 import { logbook as enNotes } from "../content/logbook.js";
-import { projects as skProjects } from "../content/projects-sk.js";
-import { projects as enProjects } from "../content/projects.js";
 import { navigation } from "../content/navigation.js";
 
 const { lang } = Astro.props;
 const sk = lang === "sk";
 const nav = navigation(lang, Astro.url.pathname);
 const notes = sk ? skNotes : enNotes;
-const [ratrak, github] = sk ? skProjects : enProjects;
 const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I create.", "I code.", "I experiment."];
 ---
 <BaseLayout lang={lang} title={sk
@@ -37,11 +34,11 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
 
     <section id="projects" data-ratrak="projects">
       <h2>{sk ? "Na čom aktuálne pracujem" : "Currently building"}</h2>
-      {building.filter(item => !item.draft).map(item => (
+      {building.map(item => (
         <article class="row">
-          <h3>{sk ? item.title : item.titleEn ?? item.title}</h3>
-          <p>{item[lang]}</p>
-          <small>{item.category[lang]}</small>
+          <h3><a href={`/${lang}/lab#${item.id}`}>{item.name}</a></h3>
+          {!item.nameAndStatusOnly && item.description && <p>{item.description[lang]}</p>}
+          {!item.nameAndStatusOnly && <small>{item.category[lang]}</small>}
         </article>
       ))}
     </section>
@@ -55,12 +52,12 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
     <section class="split">
       <h2>{sk ? "V laboratóriu" : "Inside the lab"}</h2>
       <div>
-        <h3>{ratrak.title}</h3>
-        <p>{sk ? "Aj tento web je experiment. Stlač G a ovládaj ratrak šípkami alebo klávesmi WASD."
-          : "This site is an experiment too. Press G to drive the ratrak with the arrow keys or WASD."}</p>
+        <p>{labCopy[lang].intro}</p>
         <div class="actions">
-          <a href={ratrak.links[0].href}>{sk ? "Zdrojový kód" : "Source code"} ↗</a>
-          <a href={github.links[0].href}>{github.title} ↗</a>
+          {highlights.map(project => (
+            <a href={`/${lang}/lab#${project.id}`}>{project.name}</a>
+          ))}
+          <a href={`/${lang}/lab`}>{labCopy[lang].link} →</a>
         </div>
       </div>
     </section>
