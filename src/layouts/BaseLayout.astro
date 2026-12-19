@@ -1,10 +1,13 @@
 ---
 import "../styles/global.css";
+import SiteNavigation from "../components/SiteNavigation.astro";
+import { navigation } from "../content/navigation.js";
 
 const {
   title = "ratrak.sk",
-  lang = "en",
+  lang = "sk",
 } = Astro.props;
+const nav = navigation(lang, Astro.url.pathname);
 ---
 
 <html lang={lang}>
@@ -35,6 +38,7 @@ const {
   </head>
 
   <body>
+    <SiteNavigation nav={nav} lang={lang} />
     <slot />
 
     <!-- RATRAK BUTTON -->
@@ -42,7 +46,10 @@ const {
       id="ratrakBtn"
       class="ratrak-btn"
       data-shift="false"
-      aria-label="Open Ratrak menu"
+      aria-label={nav.menu}
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="ratrakDrawer"
     >
       <div class="ratrak-float">
         <div class="ratrak-sprite">
@@ -57,22 +64,7 @@ const {
       </div>
     </button>
 
-    <!-- BACKDROP -->
-    <div
-      id="ratrakBackdrop"
-      class="ratrak-backdrop"
-      data-open="false"
-      aria-hidden="true"
-    ></div>
-
-    <!-- DRAWER -->
-    <aside
-      id="ratrakDrawer"
-      class="ratrak-drawer"
-      data-open="false"
-      aria-hidden="true"
-      aria-label="Ratrak menu"
-    >
+    <dialog id="ratrakDrawer" class="ratrak-drawer" aria-label={nav.menu}>
       <div class="drawer-title">
         <div>
           <strong>ratrak</strong> <small>v0.1</small>
@@ -99,67 +91,27 @@ const {
           >
             in
           </a>
-          <span class="kbd-hint">Esc</span>
+          <button type="button" class="kbd-hint" data-close aria-label={nav.close} autofocus>× Esc</button>
         </div>
       </div>
 
-      <p style="margin: 0 0 10px 0;">{lang === "sk" ? "Rýchle skratky. Kliknite mimo na zatvorenie." : "Quick shortcuts. Click outside to close."}</p>
-
-      <nav class="drawer-nav">
-        {lang === "en" ? (
-          <>
-            <a class="drawer-link" href="/en"
-              ><span>home</span><span class="kbd-hint">H</span></a
-            >
-            <a class="drawer-link" href="/en/#about"
-              ><span>about</span><span class="kbd-hint">A</span></a
-            >
-            <a class="drawer-link" href="/en/#projects"
-              ><span>projects</span><span class="kbd-hint">P</span></a
-            >
-            <a class="drawer-link" href="/en/teaching"
-              ><span>teaching</span><span class="kbd-hint">T</span></a
-            >
-            <a class="drawer-link" href="/en/logbook"
-              ><span>logbook</span><span class="kbd-hint">L</span></a
-            >
-          </>
-        ) : (
-          <>
-            <a class="drawer-link" href="/sk"
-              ><span>domov</span><span class="kbd-hint">H</span></a
-            >
-            <a class="drawer-link" href="/sk/#about"
-              ><span>o mne</span><span class="kbd-hint">A</span></a
-            >
-            <a class="drawer-link" href="/sk/#projects"
-              ><span>projekty</span><span class="kbd-hint">P</span></a
-            >
-            <a class="drawer-link" href="/sk/teaching"
-              ><span>výuka</span><span class="kbd-hint">T</span></a
-            >
-            <a class="drawer-link" href="/sk/logbook"
-              ><span>logbook</span><span class="kbd-hint">L</span></a
-            >
-          </>
-        )}
-
-        <hr style="margin: 16px 0; border: none; border-top: 1px solid rgba(255, 255, 255, 0.1);" />
-        
-        <div style="font-size: 12px; padding: 0 4px;">{lang === "sk" ? "Jazyk:" : "Language:"}</div>
-        <a class="drawer-link" href="/en"
-          ><span>{lang === "en" ? "✓ English" : "English"}</span></a
-        >
-        <a class="drawer-link" href="/sk"
-          ><span>{lang === "sk" ? "✓ Slovenčina" : "Slovenčina"}</span></a
-        >
-
-        <div style="font-size: 12px; padding: 0 4px; margin-top: 10px;">{lang === "sk" ? "Kontakt:" : "Contact:"}</div>
-        <a class="drawer-link" href="mailto:info@ratrak.sk">
-          <span>info@ratrak.sk</span>
-        </a>
+      <nav class="drawer-nav" aria-label={nav.menu}>
+        {nav.links.map(({ href, key, label }) => (
+          <a class="drawer-link" href={href} data-shortcut={key}>
+            <span>{label}</span><span class="kbd-hint">{key}</span>
+          </a>
+        ))}
+        <small>{nav.language}</small>
+        {nav.languages.map(({ code, name, href }) => (
+          <a class="drawer-link" href={href} lang={code} hreflang={code}
+            aria-current={lang === code ? "page" : undefined}>
+            {lang === code ? "✓ " : ""}{name}
+          </a>
+        ))}
+        <small>{nav.contact}</small>
+        <a class="drawer-link" href={`mailto:${nav.email}`}>{nav.email}</a>
       </nav>
-    </aside>
+    </dialog>
 
     <!-- BUBBLE -->
     <div
@@ -173,11 +125,12 @@ const {
 
     <script>
       import { initRatrak } from "../scripts/ratrak.js";
+      import { ratrakQuotes as skQuotes } from "../content/ratrak-quotes-sk.js";
       import { ratrakQuotes } from "../content/ratrak-quotes.js";
       import { ratrakSprites } from "../content/ratrak-sprites.js";
 
       initRatrak({
-        quotes: ratrakQuotes,
+        quotes: document.documentElement.lang === "sk" ? skQuotes : ratrakQuotes,
         sprites: ratrakSprites,
       });
     </script>
