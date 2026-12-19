@@ -23,15 +23,6 @@ export const websites = [
     ],
   },
   {
-    title: "moderneploty.sk",
-    tag: "Web Design & development",
-    description:
-      "Presentation website for a company specializing in modern fences. The design emphasizes visual product presentation and simple navigation.",
-    links: [
-      { label: "Visit", href: "https://moderneploty.sk", external: true },
-    ],
-  },
-  {
     title: "pokojno.sk",
     tag: "Web Design & development",
     description:

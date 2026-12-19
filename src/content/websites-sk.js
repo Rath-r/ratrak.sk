@@ -23,15 +23,6 @@ export const websites = [
     ],
   },
   {
-    title: "moderneploty.sk",
-    tag: "Web Design & development",
-    description:
-      "Prezentačná webstránka pre firmu špecializujúcu sa na moderné ploty. Dizajn kladie dôraz na vizuálnu prezentáciu produktov a jednoduchú navigáciu.",
-    links: [
-      { label: "Visit", href: "https://moderneploty.sk", external: true },
-    ],
-  },
-  {
     title: "pokojno.sk",
     tag: "Web Design & development",
     description:
