@@ -1,4 +1,5 @@
 ---
+import { linkAttributes } from "./linkAttributes";
 import ProjectLink from "./ProjectLink.astro";
 import { featuredWork, introduction } from "../content/beyond";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -12,9 +13,7 @@ const sk = lang === "sk";
 const nav = navigation(lang, Astro.url.pathname);
 const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I create.", "I code.", "I experiment."];
 ---
-<BaseLayout lang={lang} title={sk
-  ? "Ratrak — Vývoj softvéru a kreatívne technológie"
-  : "Ratrak — Software & Creative Technology"}>
+<BaseLayout lang={lang}>
   <main class="home">
     <header class="intro">
       <div>
@@ -96,8 +95,8 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
   </main>
   <footer>
     <a href="#top">ratrak ↑</a>
-    <a href="https://github.com/Rath-r">GitHub</a>
-    <a href="https://www.linkedin.com/in/lucia-parcová-šálková-bb935564/">LinkedIn</a>
+    <a {...linkAttributes("https://github.com/Rath-r")}>GitHub</a>
+    <a {...linkAttributes("https://www.linkedin.com/in/lucia-parcová-šálková-bb935564/")}>LinkedIn</a>
   </footer>
 </BaseLayout>
 

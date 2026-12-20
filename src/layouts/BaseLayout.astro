@@ -1,10 +1,12 @@
 ---
+import { linkAttributes } from "../components/linkAttributes";
 import "../styles/global.css";
+import Metadata from "../components/Metadata.astro";
 import SiteNavigation from "../components/SiteNavigation.astro";
 import { navigation } from "../content/navigation.js";
 
 const {
-  title = "ratrak.sk",
+  project,
   lang = "sk",
 } = Astro.props;
 const nav = navigation(lang, Astro.url.pathname);
@@ -14,27 +16,7 @@ const nav = navigation(lang, Astro.url.pathname);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-
-    <!-- Meta Pixel Code -->
-    <script>
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
-      s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window,document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
-      fbq('init', '1596768968252115');
-      fbq('track', 'PageView');
-    </script>
-    <noscript>
-      <img height="1" width="1"
-        src="https://www.facebook.com/tr?id=1596768968252115&ev=PageView&noscript=1"
-        style="display:none" />
-    </noscript>
-    <!-- End Meta Pixel Code -->
+    <Metadata lang={lang} project={project} />
   </head>
 
   <body>
@@ -75,9 +57,7 @@ const nav = navigation(lang, Astro.url.pathname);
         <div class="drawer-actions">
           <a
             class="icon-link"
-            href="https://github.com/Rath-r"
-            target="_blank"
-            rel="noreferrer"
+            {...linkAttributes("https://github.com/Rath-r")}
             aria-label="GitHub"
             title="GitHub"
           >
@@ -85,9 +65,7 @@ const nav = navigation(lang, Astro.url.pathname);
           </a>
           <a
             class="icon-link"
-            href="https://www.linkedin.com/in/lucia-parcová-šálková-bb935564/"
-            target="_blank"
-            rel="noreferrer"
+            {...linkAttributes("https://www.linkedin.com/in/lucia-parcová-šálková-bb935564/")}
             aria-label="LinkedIn"
             title="LinkedIn"
           >
