@@ -1,0 +1,19 @@
+---
+import ProjectDetail from "../../../components/ProjectDetail.astro";
+import { collections, projectHref } from "../../../content/collections";
+
+export function getStaticPaths() {
+  return (["sk", "en"] as const).flatMap(lang =>
+    Object.entries(collections).flatMap(([collection, projects]) =>
+      projects.flatMap(project => {
+        if (project.navigation !== "internal" || !projectHref(project, lang)) return [];
+        return [{
+          params: { lang, collection, id: project.id },
+          props: { lang, project },
+        }];
+      })
+    )
+  );
+}
+---
+<ProjectDetail lang={Astro.props.lang} project={Astro.props.project} />

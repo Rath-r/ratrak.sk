@@ -1,0 +1,17 @@
+---
+import { projectHref, type Project } from "../content/collections";
+import type { Locale } from "../content/project";
+
+interface Props { lang: Locale; project: Project }
+const { project, lang } = Astro.props;
+const title = "name" in project ? project.name : project.title;
+const href = projectHref(project, lang);
+---
+{href ? (
+  <a href={href}>{title}<span aria-hidden="true">{project.navigation === "external" ? " ↗" : " →"}</span></a>
+) : title}
+
+<style>
+  a { color: var(--accent); }
+  span { font-size: .8em; white-space: pre; }
+</style>

@@ -1,26 +1,10 @@
-import type { ImageMetadata } from "astro";
+import type { Localized, ProjectContent } from "./project";
 
-type Localized = { sk: string; en: string };
-type Artwork = {
-  src: ImageMetadata; // Import from src/assets. Astro reads the original dimensions.
-  alt: Localized;
-  caption?: Localized;
-};
-
-type Entry = {
-  id: string;
+type Entry = ProjectContent & {
   title: string;
   type: "project" | "collection";
-  category: Localized;
   description: Localized;
-  detail?: Localized;
   status?: Localized;
-  cover?: Artwork;
-  gallery?: Artwork[];
-  updates?: { date: string; text: Localized }[];
-  featured: boolean;
-  published: boolean;
-  order: number;
 };
 
 export const introduction = {
@@ -31,6 +15,7 @@ export const introduction = {
 const entries: Entry[] = [
   {
     id: "e46",
+    navigation: "internal",
     title: "E46 — Garage diaries",
     type: "project",
     category: { sk: "Automobilová kultúra", en: "Automotive" },
@@ -42,6 +27,7 @@ const entries: Entry[] = [
   },
   {
     id: "thorns-and-lilies",
+    navigation: "listing",
     title: "Thorns & Lilies",
     type: "project",
     category: { sk: "Dizajn polepov", en: "Livery design" },
@@ -53,6 +39,7 @@ const entries: Entry[] = [
   },
   {
     id: "graphic-explorations",
+    navigation: "internal",
     title: "Graphic explorations",
     type: "collection",
     category: { sk: "Vizuálny dizajn", en: "Visual design" },
@@ -64,6 +51,7 @@ const entries: Entry[] = [
   },
   {
     id: "digital-to-physical",
+    navigation: "internal",
     title: "From digital to physical",
     type: "collection",
     category: { sk: "Fyzická tvorba", en: "Making" },

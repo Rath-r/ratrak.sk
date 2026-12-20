@@ -1,4 +1,5 @@
 ---
+import ProjectLink from "./ProjectLink.astro";
 import { featuredWork, introduction } from "../content/beyond";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { building, highlights, labCopy } from "../content/lab";
@@ -34,7 +35,7 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
       <h2>{sk ? "Na čom aktuálne pracujem" : "Currently building"}</h2>
       {building.map(item => (
         <article class="row">
-          <h3><a href={`/${lang}/lab#${item.id}`}>{item.name}</a></h3>
+          <h3><ProjectLink lang={lang} project={item} /></h3>
           {!item.nameAndStatusOnly && item.description && <p>{item.description[lang]}</p>}
           {!item.nameAndStatusOnly && <small>{item.category[lang]}</small>}
         </article>
@@ -53,7 +54,7 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
         <p>{labCopy[lang].intro}</p>
         <div class="actions">
           {highlights.map(project => (
-            <a href={`/${lang}/lab#${project.id}`}>{project.name}</a>
+            <ProjectLink lang={lang} project={project} />
           ))}
           <a href={`/${lang}/lab`}>{labCopy[lang].link} →</a>
         </div>
@@ -66,7 +67,7 @@ const heading = sk ? ["Tvorím.", "Programujem.", "Experimentujem."] : ["I creat
         <p>{introduction[lang]}</p>
         <div class="actions">
           {featuredWork.map(entry => (
-            <a href={`/${lang}/beyond-the-code#${entry.id}`}>{entry.title}</a>
+            <ProjectLink lang={lang} project={entry} />
           ))}
           <a href={`/${lang}/beyond-the-code`}>{sk ? "Celá kolekcia" : "View collection"} →</a>
         </div>
