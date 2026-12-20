@@ -120,19 +120,11 @@ const nav = navigation(lang, Astro.url.pathname);
       data-show="false"
       aria-hidden="true"
     >
-      <code id="ratrakBubbleText">{lang === "sk" ? "> terén stabilný" : "> terrain stable"}</code>
+      <code id="ratrakBubbleText"></code>
     </div>
 
     <script>
-      import { initRatrak } from "../scripts/ratrak.js";
-      import { ratrakQuotes as skQuotes } from "../content/ratrak-quotes-sk.js";
-      import { ratrakQuotes } from "../content/ratrak-quotes.js";
-      import { ratrakSprites } from "../content/ratrak-sprites.js";
-
-      initRatrak({
-        quotes: document.documentElement.lang === "sk" ? skQuotes : ratrakQuotes,
-        sprites: ratrakSprites,
-      });
+      import "../scripts/ratrak-init.js";
     </script>
   </body>
 </html>
