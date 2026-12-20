@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectImages from "./ProjectImages.astro";
+import ProjectLink from "./ProjectLink.astro";
+import { collections, projectHref, type Project } from "../content/collections";
+import { statuses, labCopy } from "../content/lab";
+import type { Locale } from "../content/project";
+
+interface Props { project: Project; lang: Locale }
+const { project, lang } = Astro.props;
+const sk = lang === "sk";
+const lab = "name" in project;
+const parent = lab ? "lab" : "beyond-the-code";
+const collection = lab ? "Lab" : "Beyond the code";
+const title = lab ? project.name : project.title;
+const status = lab ? statuses[project.status][lang] : project.status?.[lang];
+const related = collections[parent].filter(item =>
+  item.id !== project.id && project.related?.includes(item.id) && projectHref(item, lang)
+);
+const specs = [
+  [sk ? "Technológie" : "Technologies", project.technologies],
+  [sk ? "Nástroje" : "Tools", project.tools],
+  [sk ? "Materiály" : "Materials", project.materials],
+] as const;
+const formatDate = new Intl.DateTimeFormat(sk ? "sk-SK" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
+---
+<BaseLayout lang={lang} title={`${title} — ${collection} | Ratrak`}>
+  <main>
+    <a href={`/${lang}/${parent}#${project.id}`}>← {sk ? "Späť na" : "Back to"} {collection}</a>
+    <header>
+      <p class="label">{project.category[lang]}{status && ` · ${status}`}</p>
+      <h1>{title}</h1>
+      {project.description?.[lang] && <p class="lead">{project.description[lang]}</p>}
+    </header>
+    {project.cover && <ProjectImages images={[project.cover]} lang={lang} cover />}
+    {project.detail?.[lang] && <p>{project.detail[lang]}</p>}
+    {project.collaboration?.[lang] && <p>{project.collaboration[lang]}</p>}
+    {specs.map(([label, values]) => values && values.length > 0 && (
+      <p><strong>{label}</strong> · {values.join(" · ")}</p>
+    ))}
+    {project.publicRepository && <p><a href={project.publicRepository}>{labCopy[lang].repository} ↗</a></p>}
+    {project.publicApp && <p><a href={project.publicApp}>{labCopy[lang].application} ↗</a></p>}
+    <ProjectImages images={project.gallery} lang={lang} />
+    {project.updates && project.updates.length > 0 && (
+      <section>
+        <h2>{sk ? "Novinky z projektu" : "Project updates"}</h2>
+        {project.updates.map(update => (
+          <article>
+            <time class="label" datetime={update.date}>{formatDate.format(new Date(update.date))}</time>
+            <h3>{update.title[lang]}</h3>
+            <p>{update.description[lang]}</p>
+            <ProjectImages images={update.images} lang={lang} />
+          </article>
+        ))}
+      </section>
+    )}
+    {related.length > 0 && (
+      <section>
+        <h2>{sk ? "Súvisiace projekty" : "Related projects"}</h2>
+        {related.map(item => <p><ProjectLink project={item} lang={lang} /></p>)}
+      </section>
+    )}
+  </main>
+</BaseLayout>
+
+<style>
+  main {
+    max-width: var(--maxw);
+    padding: clamp(36px, 5vw, 64px) var(--pad) 80px;
+    margin: auto;
+    overflow-wrap: anywhere;
+  }
+  header { padding-block: clamp(48px, 6vw, 84px); }
+  a, .label { color: var(--accent); }
+  .label { font: 14px/1.6 ui-monospace, monospace; }
+  h1 { font-size: clamp(36px, 6vw, 68px); letter-spacing: -.035em; margin: 16px 0 24px; text-wrap: balance; }
+  p { max-width: 62ch; font-size: 18px; white-space: pre-line; }
+  .lead { max-width: 46ch; font-size: clamp(19px, 2vw, 24px); text-wrap: pretty; margin: 0; }
+  section { border-top: 1px solid rgb(154 164 178 / 18%); padding-block: 32px; }
+  h2 { margin: 0 0 24px; }
+  h3 { margin: 6px 0 12px; }
+  article + article { margin-top: 36px; }
+  @media (max-width: 1060px) { main { padding-right: 68px; } }
+</style>

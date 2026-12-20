@@ -1,4 +1,4 @@
-type Localized = { sk: string; en: string };
+import type { ProjectContent } from "./project";
 
 export const labCopy = {
   sk: {
@@ -25,25 +25,12 @@ export const statuses = {
   active: { sk: "V aktívnom vývoji", en: "Active development" },
 };
 
-type Project = {
-  id: string;
+type Project = ProjectContent & {
   name: string;
-  description?: Localized;
-  detail?: Localized;
-  category: Localized;
   status: keyof typeof statuses;
-  technologies?: string[];
-  collaboration?: Localized;
-  image?: { src: `/${string}`; width: number; height: number; alt: Localized };
-  publicRepository?: `https://${string}`;
-  publicApp?: `https://${string}`;
   started?: string;
   updated?: string;
-  updates?: { date: string; text: Localized }[];
   currentlyBuilding: boolean;
-  featured: boolean;
-  published: boolean;
-  order: number;
   nameAndStatusOnly?: boolean;
 };
 
@@ -51,6 +38,7 @@ type Project = {
 const projects: Project[] = [
   {
     id: "finch", name: "Finch", order: 10,
+    navigation: "internal",
     category: { sk: "Softvér / Osobné financie", en: "Software / Personal finance" },
     description: {
       sk: "Aplikácia na správu osobných financií, rozpočtov a finančné plánovanie.",
@@ -60,6 +48,7 @@ const projects: Project[] = [
   },
   {
     id: "jiji", name: "JIJI", order: 20,
+    navigation: "internal",
     category: { sk: "Hardvér / Softvér", en: "Hardware / Software" },
     description: {
       sk: "Interaktívny digitálny spoločník do auta s vlastnou osobnosťou a minihrami.",
@@ -69,6 +58,7 @@ const projects: Project[] = [
   },
   {
     id: "brain-gremlins", name: "Brain Gremlins", order: 30,
+    navigation: "internal",
     category: { sk: "Vývoj hier", en: "Game development" },
     description: {
       sk: "Spoločný herný projekt prepájajúci psychológiu, sebapoznávanie a gamifikáciu.",
@@ -78,6 +68,8 @@ const projects: Project[] = [
   },
   {
     id: "medzi", name: "medzi", order: 40,
+    navigation: "external",
+    publicApp: "https://medzi.ratrak.sk",
     category: { sk: "Webová aplikácia", en: "Web application" },
     description: {
       sk: "Minimalistický digitálny priestor na písanie a zachytávanie myšlienok.",
@@ -87,6 +79,7 @@ const projects: Project[] = [
   },
   {
     id: "ratrak", name: "Ratrak.sk", order: 50,
+    navigation: "internal",
     category: { sk: "Web / Kreatívne programovanie", en: "Web / Creative coding" },
     description: {
       sk: "Autorské interaktívne portfólio s vlastnou vizuálnou identitou a pixelovým maskotom.",
@@ -96,6 +89,7 @@ const projects: Project[] = [
   },
   {
     id: "theystoppedyou", name: "TheyStoppedYou", order: 60,
+    navigation: "listing",
     category: { sk: "Nezávislý projekt", en: "Independent project" },
     nameAndStatusOnly: true,
     status: "development", currentlyBuilding: false, featured: false, published: true,

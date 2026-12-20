@@ -1,4 +1,5 @@
 ---
+import ProjectLink from "./ProjectLink.astro";
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { creativeWork, introduction } from "../content/beyond";
@@ -20,7 +21,7 @@ const { lang } = Astro.props;
           <div class="copy">
             <div>
               <p class="label">{String(index + 1).padStart(2, "0")} / {entry.category[lang]}</p>
-              <h2>{entry.title}</h2>
+              <h2><ProjectLink lang={lang} project={entry} /></h2>
             </div>
             <div>
               <p>{entry.description[lang]}</p>
