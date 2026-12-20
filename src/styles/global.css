@@ -79,7 +79,7 @@ p {
   background: transparent;
   cursor: pointer;
   z-index: 50;
-  transition: right 220ms ease;
+
 }
 
 .ratrak-sprite {
@@ -196,51 +196,65 @@ button.kbd-hint {
   padding: 2px 6px;
   border-radius: 8px;
 }
-/* Ratrak speech bubble */
-.ratrak-bubble {
-  position: fixed;
-  right: 72px;
-  top: 32%;
-  transform: translateY(-50%);
-  max-width: min(280px, calc(100vw - 96px));
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text);
-  z-index: 65;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+.ratrak-btn[data-mode="game"]:focus-visible {
+  outline: none;
 }
 
-.ratrak-bubble[data-show="true"] {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
+.ratrak-bubble {
+  position: fixed;
+  width: max-content;
+  max-width: min(240px, calc(100vw - 88px));
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid rgb(173 154 205 / 40%);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  z-index: 65;
+  pointer-events: none;
+}
+
+.ratrak-bubble[data-show="false"] { display: none; }
+.ratrak-bubble code::before { content: "> "; color: var(--accent); }
+
+@media (min-width: 641px) {
+  .ratrak-drawer .ratrak-bubble {
+    max-width: min(240px, calc(100vw - 360px - 88px));
+  }
 }
 
 .ratrak-bubble::after {
   content: "";
   position: absolute;
-  right: -8px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 8px;
+  height: 8px;
+  background: var(--panel);
+  border-right: inherit;
+  border-top: inherit;
+  top: var(--tail);
   transform: translateY(-50%) rotate(45deg);
-  background: rgba(255, 255, 255, 0.06);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  right: -5px;
 }
 
-.ratrak-bubble code {
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    monospace;
-  font-size: 13px;
-  color: var(--text);
-  background: transparent;
+.ratrak-bubble[data-side="right"]::after {
+  left: -5px;
+  transform: translateY(-50%) rotate(225deg);
+}
+
+.ratrak-bubble[data-side="above"]::after,
+.ratrak-bubble[data-side="below"]::after {
+  left: var(--tail);
+  top: auto;
+  bottom: -5px;
+  transform: translateX(-50%) rotate(135deg);
+}
+
+.ratrak-bubble[data-side="below"]::after {
+  top: -5px;
+  bottom: auto;
+  transform: translateX(-50%) rotate(-45deg);
 }
 
 .ratrak-btn[data-shift="true"] {
@@ -282,14 +296,10 @@ button.kbd-hint {
     transform: none;
   }
 
-  /* when drawer is open, keep ratrak visible but smaller and above drawer edge */
-  .ratrak-btn[data-active="true"] .ratrak-sprite {
-    transform: scale(0.92);
-  }
-
-  /* hide bubble entirely on mobile (clean + no overlap) */
-  .ratrak-bubble {
-    display: none;
+  /* Leave the mascot and its speech above the bottom sheet. */
+  .ratrak-btn[aria-expanded="true"] {
+    top: calc(var(--drawer-top) - 74px);
+    bottom: auto;
   }
 
   /* drawer feels better on mobile */
@@ -304,7 +314,7 @@ button.kbd-hint {
     top: auto;
     padding: 16px;
     margin: auto;
-    max-height: calc(100dvh - 20px);
+    max-height: calc(100dvh - 110px);
   }
 }
 
@@ -421,36 +431,6 @@ button.kbd-hint {
   transform: scale(0.95);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ratrak-btn {
-    animation: none !important;
-  }
-}
-
-@keyframes ratrak-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  20% {
-    transform: translateY(-6px);
-  }
-  40% {
-    transform: translateY(0);
-  }
-  60% {
-    transform: translateY(-4px);
-  }
-  80% {
-    transform: translateY(0);
-  }
-}
-
-/* apply only when JS sets it */
-.ratrak-btn[data-bob="true"] {
-  animation: ratrak-bob 1.2s ease-in-out infinite;
-}
-
 @keyframes ratrak-bob {
   0%,
   100% {
@@ -471,7 +451,7 @@ button.kbd-hint {
 }
 
 .ratrak-btn[data-bob="true"] .ratrak-float {
-  animation: ratrak-bob 1.2s ease-in-out infinite;
+  animation: ratrak-bob var(--bob-duration, 1.2s) ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

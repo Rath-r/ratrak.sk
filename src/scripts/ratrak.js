@@ -1,4 +1,4 @@
-// src/scripts/ratrak.js
+import { dialogue } from "../content/ratrak-dialogue.js";
 
 const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const chance = (p) => Math.random() < p;
@@ -16,24 +16,13 @@ const defaultConfig = {
   // provide via initRatrak({ sprites })
   sprites: {},
 
-  // provide via initRatrak({ quotes })
-  quotes: [],
-
   bubble: {
-    durationMs: 2400,
-    cooldownMs: [30_000, 90_000],
-    greetChance: 0.5,
-    greetDurationMs: 1800,
-  },
-
-  talk: {
-    idleEveryMs: 12_000,
-    prob: { idle: 0.22, scroll: 0.1, click: 0.7, open: 0.75 },
+    durationMs: 3000,
+    cooldownMs: 3500,
   },
 
   spritePulse: {
     moveMs: 650, // ✅ more readable
-    workMs: 550,
     blinkMs: [300, 600],
     afterToggleHoldMs: 700,
   },
@@ -72,8 +61,8 @@ export function initRatrak(userConfig = {}) {
   // --- DOM ---
   const btn = document.getElementById(cfg.ids.btn);
   const drawer = document.getElementById(cfg.ids.drawer);
-  const sk = document.documentElement.lang === "sk";
-  const gameOff = sk ? "> herný režim vypnutý" : "> GAME MODE disabled";
+  const lang = document.documentElement.lang === "sk" ? "sk" : "en";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const bubble = document.getElementById(cfg.ids.bubble);
   const bubbleText = document.getElementById(cfg.ids.bubbleText);
   const spriteEl = document.getElementById(cfg.ids.sprite);
@@ -95,11 +84,13 @@ export function initRatrak(userConfig = {}) {
   let lastBumpAt = 0;
   const BUMP_COOLDOWN_MS = 700;
 
+  const canAnimate = () => !reducedMotion.matches && !document.hidden && !gameMode && !drawer.open;
+
   // --- Attention bob (subtle, rare) ---
+  let bobEndTimer;
   let lastBobAt = 0;
   const bobTimer = window.setInterval(() => {
-    const drawerOpen = drawer.open;
-    if (drawerOpen) return;
+    if (!canAnimate()) return;
     if (Ratrak.getState() !== "idle") return;
 
     const now = Date.now();
@@ -110,8 +101,9 @@ export function initRatrak(userConfig = {}) {
 
     lastBobAt = now;
 
+    btn.style.setProperty("--bob-duration", `${randInt(1100, 1500)}ms`);
     btn.dataset.bob = "true";
-    window.setTimeout(
+    bobEndTimer = window.setTimeout(
       () => {
         btn.dataset.bob = "false";
       },
@@ -122,18 +114,30 @@ export function initRatrak(userConfig = {}) {
   const isMobile = () => window.matchMedia("(max-width: 640px)").matches;
 
   // --- Drawer ---
+  function alignMascot() {
+    btn.dataset.shift = String(drawer.open && !isMobile());
+    btn.dataset.active = btn.dataset.shift;
+    if (drawer.open && isMobile()) {
+      btn.style.setProperty("--drawer-top", drawer.getBoundingClientRect().top + "px");
+    }
+  }
+
   function setDrawerOpen(open) {
     if (open === drawer.open) return;
     if (open) {
+      hideBubble();
+      // Fixed children of the modal can paint beyond its panel in the top layer.
+      drawer.append(bubble);
       drawer.showModal();
       drawer.scrollTop = 0;
     } else {
+      hideBubble();
       drawer.close();
+      drawer.after(bubble);
       btn.focus({ preventScroll: true });
     }
     btn.setAttribute("aria-expanded", String(open));
-    btn.dataset.shift = String(open && !isMobile());
-    btn.dataset.active = btn.dataset.shift;
+    alignMascot();
   }
 
   // --- helpers for movement ---
@@ -161,6 +165,7 @@ export function initRatrak(userConfig = {}) {
 
     btn.style.left = `${gamePos.x}px`;
     btn.style.top = `${gamePos.y}px`;
+    positionBubble();
 
     // bump detection only in game mode (avoid surprises)
     if (!gameMode) return;
@@ -190,16 +195,7 @@ export function initRatrak(userConfig = {}) {
 
     applyGamePosition();
 
-    // občasná hláška (nie vždy)
-    if (chance(0.28)) {
-      const lines = sk ? ["> bum", "> okraj trate", "> tadiaľto nie", "> hranica terénu"] : [
-        "> bonk",
-        "> edge detected",
-        "> no exit this way",
-        "> terrain boundary",
-      ];
-      showBubble(pick(lines), 1100);
-    }
+    if (heldKeys.size && chance(0.28)) speak("bump");
   }
 
   function enableGameMovement() {
@@ -252,6 +248,8 @@ export function initRatrak(userConfig = {}) {
     if (moveRaf) return;
 
     const step = () => {
+      moveRaf = null;
+      if (!heldKeys.size) return;
       let dx = 0;
       let dy = 0;
 
@@ -279,21 +277,13 @@ export function initRatrak(userConfig = {}) {
 
   // --- gamification ---
   function toggleGameMode() {
-    gameMode = !gameMode;
-
+    if (gameMode) return disableGameMode();
     setDrawerOpen(false);
+    gameMode = true;
+    btn.dataset.mode = "game";
     Ratrak.pulse("work", 500);
-
-    btn.dataset.mode = gameMode ? "game" : "ambient";
-
-    if (gameMode) {
-      enableGameMovement();
-      showBubble(sk ? "> herný režim zapnutý\n> použi WASD alebo šípky" : "> GAME MODE enabled\n> use WASD or arrows", 2200);
-      startMoveLoop();
-    } else {
-      disableGameMovement();
-      showBubble(gameOff, 1600);
-    }
+    enableGameMovement();
+    speak("gameOn");
   }
 
   function disableGameMode() {
@@ -301,6 +291,7 @@ export function initRatrak(userConfig = {}) {
     gameMode = false;
     btn.dataset.mode = "ambient";
     disableGameMovement();
+    speak("gameOff");
   }
 
   // --- Sprite controller ---
@@ -339,8 +330,7 @@ export function initRatrak(userConfig = {}) {
       if (idleBlinkTimer) return;
 
       idleBlinkTimer = window.setInterval(() => {
-        const drawerOpen = drawer.open;
-        if (drawerOpen) return;
+        if (!canAnimate()) return;
         if (state !== "idle") return;
 
         const now = Date.now();
@@ -370,72 +360,82 @@ export function initRatrak(userConfig = {}) {
     };
   })();
 
-  // --- Bubble ---
-  let bubbleTimer = null;
-  let lastShownAt = 0;
+  // Page-local only. No speech on load, scroll or timers.
+  let bubbleTimer;
+  let lastLine = "";
+  let nextLineAt = 0;
+  let lastOpen;
+  let rapidOpens = 0;
 
-  function canShowBubble() {
-    const now = Date.now();
-    const [minMs, maxMs] = cfg.bubble.cooldownMs;
-    const cooldown = randInt(minMs, maxMs);
-    return now - lastShownAt > cooldown;
+  function positionBubble() {
+    if (bubble.dataset.show !== "true") return;
+    const rect = btn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const { width, height } = bubble.getBoundingClientRect();
+    const margin = 10;
+    const gap = 12;
+    const fitsLeft = rect.left >= width + gap + margin;
+    const fitsRight = window.innerWidth - rect.right >= width + gap + margin;
+    let left, top, tail, side;
+    if (fitsLeft || fitsRight) {
+      side = fitsLeft ? "left" : "right";
+      left = fitsLeft ? rect.left - gap - width : rect.right + gap;
+      top = clamp(y - height / 2, margin, window.innerHeight - height - margin);
+      tail = clamp(y - top, 12, height - 12);
+    } else {
+      const above = rect.top >= height + gap + margin;
+      side = above ? "above" : "below";
+      left = clamp(x - width / 2, margin, window.innerWidth - width - margin);
+      top = above ? rect.top - gap - height : rect.bottom + gap;
+      tail = clamp(x - left, 12, width - 12);
+    }
+    bubble.dataset.side = side;
+    bubble.style.left = left + "px";
+    bubble.style.top = top + "px";
+    bubble.style.setProperty("--tail", tail + "px");
   }
 
-  function showBubble(text, ms = cfg.bubble.durationMs) {
-    lastShownAt = Date.now();
-    bubbleText.textContent = text;
+  function hideBubble() {
+    window.clearTimeout(bubbleTimer);
+    bubble.dataset.show = "false";
+    bubble.setAttribute("aria-hidden", "true");
+  }
 
-    const [bMin, bMax] = cfg.spritePulse.blinkMs;
-    Ratrak.pulse(
-      "blink",
-      drawer.open ? 300 : randInt(bMin, bMax),
-    );
+  function speak(category) {
+    const now = performance.now();
+    // Never leave stale game instructions visible after changing modes.
+    if (!drawer.open && category !== "bump") hideBubble();
+    if (now < nextLineAt) return;
 
+    const pool = dialogue[category][lang].filter(line => line !== lastLine);
+    if (!pool.length) return;
+    lastLine = pick(pool);
+    nextLineAt = now + cfg.bubble.cooldownMs;
+    bubbleText.textContent = lastLine;
     bubble.dataset.show = "true";
     bubble.setAttribute("aria-hidden", "false");
-
-    window.clearTimeout(bubbleTimer);
-    bubbleTimer = window.setTimeout(() => {
-      bubble.dataset.show = "false";
-      bubble.setAttribute("aria-hidden", "true");
-      bubbleTimer = null;
-    }, ms);
+    positionBubble();
+    bubbleTimer = window.setTimeout(hideBubble, cfg.bubble.durationMs);
   }
 
-  function maybeSay(reason = "idle") {
-    if (isMobile() && drawer.open) return;
-    if (!canShowBubble()) return;
+  function reactToOpen() {
+    const now = performance.now();
+    const gap = lastOpen === undefined ? null : now - lastOpen;
+    lastOpen = now;
+    rapidOpens = gap !== null && gap < 2500 ? rapidOpens + 1 : 1;
 
-    const p = cfg.talk.prob[reason] ?? 0;
-    if (!chance(p)) return;
-
-    if (!cfg.quotes || cfg.quotes.length === 0) return;
-    showBubble(pick(cfg.quotes));
+    if (gap === null) speak("first");
+    else if (rapidOpens >= 4) speak("excessive");
+    else if (gap >= 60_000) speak("idle");
+    else speak(chance(0.02) ? "rare" : "repeat");
   }
 
-  function toggleDrawer() {
-    const open = drawer.open;
-    setDrawerOpen(!open);
-
-    Ratrak.setState(!open ? "work" : "idle", {
-      holdMs: cfg.spritePulse.afterToggleHoldMs,
-    });
-
-    if (!open) maybeSay("open");
-  }
-
-  // --- Handlers (for cleanup) ---
   const onBtnClick = () => {
-    // If in game mode, clicking can exit game mode (nice UX)
-    if (gameMode) {
-      disableGameMode();
-      showBubble(gameOff, 1400);
-      return;
-    }
-
-    Ratrak.pulse("work", cfg.spritePulse.workMs);
-    maybeSay("click");
-    toggleDrawer();
+    if (gameMode) return disableGameMode();
+    setDrawerOpen(true);
+    Ratrak.pulse("work", cfg.spritePulse.afterToggleHoldMs);
+    reactToOpen();
   };
 
   const dismiss = () => {
@@ -492,6 +492,7 @@ export function initRatrak(userConfig = {}) {
       if (allowed.includes(k)) {
         e.preventDefault();
         heldKeys.add(k);
+        startMoveLoop();
       }
       return;
     }
@@ -514,21 +515,19 @@ export function initRatrak(userConfig = {}) {
   };
 
   const onResize = () => {
-    if (!gameMode) return;
-    applyGamePosition();
+    alignMascot();
+    if (gameMode) applyGamePosition();
+    else positionBubble();
   };
 
   let scrollLock = null;
   const onScroll = () => {
-    if (gameMode) return; // game mode = no ambient scroll reactions
+    if (!canAnimate()) return;
 
     if (scrollLock) return;
     scrollLock = window.setTimeout(() => (scrollLock = null), 650);
 
-    if (!drawer.open) {
-      Ratrak.pulse("move", cfg.spritePulse.moveMs);
-    }
-    maybeSay("scroll");
+    Ratrak.pulse("move", cfg.spritePulse.moveMs);
   };
 
   // --- Start: listeners ---
@@ -540,11 +539,6 @@ export function initRatrak(userConfig = {}) {
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("resize", onResize);
   window.addEventListener("scroll", onScroll);
-
-  const talkTimer = window.setInterval(
-    () => maybeSay("idle"),
-    cfg.talk.idleEveryMs,
-  );
 
   // --- Section awareness ---
   let currentSection = null;
@@ -563,14 +557,12 @@ export function initRatrak(userConfig = {}) {
   }
 
   const onSectionScroll = () => {
-    if (gameMode) return;
+    if (!canAnimate()) return;
 
     const next = getActiveSection();
     if (!next || next === currentSection) return;
 
     currentSection = next;
-
-    if (drawer.open) return;
 
     switch (next) {
       case "projects":
@@ -578,9 +570,6 @@ export function initRatrak(userConfig = {}) {
         break;
       case "teaching":
         Ratrak.pulse("blink", 600);
-        maybeSay("idle");
-        break;
-      case "logbook":
         break;
     }
   };
@@ -597,8 +586,7 @@ export function initRatrak(userConfig = {}) {
   // --- NEW: idle micro-glow loop (uses blink state visuals) ---
   let lastIdleGlowAt = 0;
   const idleGlowTimer = window.setInterval(() => {
-    const drawerOpen = drawer.open;
-    if (drawerOpen) return;
+    if (!canAnimate()) return;
     if (Ratrak.getState() !== "idle") return;
 
     const now = Date.now();
@@ -612,12 +600,6 @@ export function initRatrak(userConfig = {}) {
     Ratrak.pulse("blink", cfg.idleGlow.pulseMs);
   }, cfg.idleGlow.checkEveryMs);
 
-  const onLoad = () => {
-    if (chance(cfg.bubble.greetChance))
-      showBubble(sk ? "> terén stabilný" : "> terrain stable", cfg.bubble.greetDurationMs);
-  };
-  window.addEventListener("load", onLoad, { once: true });
-
   return {
     destroy() {
       btn.removeEventListener("click", onBtnClick);
@@ -629,14 +611,16 @@ export function initRatrak(userConfig = {}) {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("scroll", onSectionScroll);
-      window.removeEventListener("load", onLoad);
+      hideBubble();
 
       window.clearInterval(bobTimer);
-      window.clearInterval(talkTimer);
+      window.clearTimeout(bobEndTimer);
+      window.clearTimeout(scrollLock);
       window.clearInterval(idleGlowTimer);
 
       disableGameMovement();
       Ratrak.stopIdleBlinkLoop();
+      Ratrak.setState("idle");
     },
   };
 }
