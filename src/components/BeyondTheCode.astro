@@ -7,7 +7,7 @@ import { creativeWork, introduction } from "../content/beyond";
 interface Props { lang: "sk" | "en" }
 const { lang } = Astro.props;
 ---
-<BaseLayout lang={lang} title="Beyond the code — Ratrak">
+<BaseLayout lang={lang}>
   <main>
     <header>
       <p class="label">{lang === "sk" ? "RATRAK / AUTORSKÁ TVORBA" : "RATRAK / CREATIVE WORK"}</p>
@@ -25,7 +25,6 @@ const { lang } = Astro.props;
             </div>
             <div>
               <p>{entry.description[lang]}</p>
-              {entry.detail && <p>{entry.detail[lang]}</p>}
               {entry.status && <p>{entry.status[lang]}</p>}
             </div>
           </div>

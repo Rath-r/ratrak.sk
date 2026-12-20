@@ -1,4 +1,5 @@
 ---
+import { linkAttributes } from "./linkAttributes";
 import { projectHref, type Project } from "../content/collections";
 import type { Locale } from "../content/project";
 
@@ -8,7 +9,7 @@ const title = "name" in project ? project.name : project.title;
 const href = projectHref(project, lang);
 ---
 {href ? (
-  <a href={href}>{title}<span aria-hidden="true">{project.navigation === "external" ? " ↗" : " →"}</span></a>
+  <a {...linkAttributes(href)}>{title}<span aria-hidden="true">{project.navigation === "external" ? " ↗" : " →"}</span></a>
 ) : title}
 
 <style>

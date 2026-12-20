@@ -1,0 +1,59 @@
+---
+import { getImage } from "astro:assets";
+import { metadata } from "../content/seo";
+import type { Project } from "../content/collections";
+import type { Locale } from "../content/project";
+
+interface Props { lang: Locale; project?: Project }
+const { lang, project } = Astro.props;
+const path = Astro.url.pathname.split("/").filter(Boolean).slice(1).join("/");
+const absolute = (url: string) => new URL(url, Astro.site).href;
+const localized = (locale: Locale) => absolute(`/${locale}/${path ? path + "/" : ""}`);
+const canonical = localized(lang);
+const { title, description } = metadata(lang, path, project);
+const cover = project?.cover;
+const image = cover ? await getImage({ src: cover.src, format: "jpg", width: Math.min(1200, cover.src.width) }) : null;
+const imageUrl = absolute(image?.src ?? "/social.png");
+const alt = cover?.alt[lang] || (lang === "sk" ? "Ratrak a pixelová horská krajina" : "Ratrak and a pixel-art mountain landscape");
+const home = absolute(`/${lang}/`);
+const [parent] = path.split("/");
+const parentName = { lab: "Lab", studio: "Studio", "beyond-the-code": "Beyond the code" }[parent];
+const crumbs = [{name: "Ratrak", item: home}];
+if (parentName) crumbs.push({name: parentName, item: home + parent + "/"});
+if (project) crumbs.push({name: "name" in project ? project.name : project.title, item: canonical});
+const data = {
+  "@context": "https://schema.org",
+  "@graph": path ? [{
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+  }] : [
+    { "@type": "WebSite", "@id": absolute("/#website"), name: "Ratrak", url: absolute("/sk/"),
+      inLanguage: ["sk", "en"], creator: { "@id": absolute("/#lucia") } },
+    { "@type": "Person", "@id": absolute("/#lucia"), name: "Lucia", url: home + "#about" },
+  ],
+};
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="icon" href="/favicon.ico" sizes="64x64" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang="sk" href={localized("sk")} />
+<link rel="alternate" hreflang="en" href={localized("en")} />
+<link rel="alternate" hreflang="x-default" href={localized("sk")} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Ratrak" />
+<meta property="og:locale" content={lang === "sk" ? "sk_SK" : "en_GB"} />
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content={alt} />
+<meta property="og:image:width" content={image?.attributes.width ?? 1200} />
+<meta property="og:image:height" content={image?.attributes.height ?? 630} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={alt} />
+<script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />

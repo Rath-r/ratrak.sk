@@ -1,4 +1,5 @@
 ---
+import { linkAttributes } from "./linkAttributes";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectImages from "./ProjectImages.astro";
 import ProjectLink from "./ProjectLink.astro";
@@ -14,6 +15,7 @@ const parent = lab ? "lab" : "beyond-the-code";
 const collection = lab ? "Lab" : "Beyond the code";
 const title = lab ? project.name : project.title;
 const status = lab ? statuses[project.status][lang] : project.status?.[lang];
+const [intro, ...paragraphs] = (project.detail?.[lang] || project.description?.[lang] || "").split(/\n\n+/);
 const related = collections[parent].filter(item =>
   item.id !== project.id && project.related?.includes(item.id) && projectHref(item, lang)
 );
@@ -24,22 +26,22 @@ const specs = [
 ] as const;
 const formatDate = new Intl.DateTimeFormat(sk ? "sk-SK" : "en-GB", { dateStyle: "long", timeZone: "UTC" });
 ---
-<BaseLayout lang={lang} title={`${title} — ${collection} | Ratrak`}>
+<BaseLayout lang={lang} project={project}>
   <main>
     <a href={`/${lang}/${parent}#${project.id}`}>← {sk ? "Späť na" : "Back to"} {collection}</a>
     <header>
       <p class="label">{project.category[lang]}{status && ` · ${status}`}</p>
       <h1>{title}</h1>
-      {project.description?.[lang] && <p class="lead">{project.description[lang]}</p>}
+      {intro && <p class="lead">{intro}</p>}
     </header>
     {project.cover && <ProjectImages images={[project.cover]} lang={lang} cover />}
-    {project.detail?.[lang] && <p>{project.detail[lang]}</p>}
+    {paragraphs.map(text => <p>{text}</p>)}
     {project.collaboration?.[lang] && <p>{project.collaboration[lang]}</p>}
     {specs.map(([label, values]) => values && values.length > 0 && (
       <p><strong>{label}</strong> · {values.join(" · ")}</p>
     ))}
-    {project.publicRepository && <p><a href={project.publicRepository}>{labCopy[lang].repository} ↗</a></p>}
-    {project.publicApp && <p><a href={project.publicApp}>{labCopy[lang].application} ↗</a></p>}
+    {project.publicRepository && <p><a {...linkAttributes(project.publicRepository)}>{labCopy[lang].repository} ↗</a></p>}
+    {project.publicApp && <p><a {...linkAttributes(project.publicApp)}>{labCopy[lang].application} ↗</a></p>}
     <ProjectImages images={project.gallery} lang={lang} />
     {project.updates && project.updates.length > 0 && (
       <section>
@@ -70,7 +72,7 @@ const formatDate = new Intl.DateTimeFormat(sk ? "sk-SK" : "en-GB", { dateStyle: 
     margin: auto;
     overflow-wrap: anywhere;
   }
-  header { padding-block: clamp(48px, 6vw, 84px); }
+  header { padding-block: clamp(48px, 6vw, 84px) 24px; }
   a, .label { color: var(--accent); }
   .label { font: 14px/1.6 ui-monospace, monospace; }
   h1 { font-size: clamp(36px, 6vw, 68px); letter-spacing: -.035em; margin: 16px 0 24px; text-wrap: balance; }

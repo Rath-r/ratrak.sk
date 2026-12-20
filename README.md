@@ -1,43 +1,80 @@
-# Astro Starter Kit: Minimal
+# Ratrak
+
+Independent software development & creative technology.
+
+Ratrak is Lucia’s personal portfolio and independent creative space. It brings together professional software development, experimental technology and creative projects.
+
+**Website** [www.ratrak.sk](https://www.ratrak.sk)
+
+## Three pillars
+
+- **Studio** — professional software development, websites, interactive applications and technical collaboration.
+- **Lab** — independent software, games, hardware and experimental projects.
+- **Beyond the code** — automotive projects, visual design and physical making.
+
+## Features
+
+- Slovak and English pages with language switching that preserves the current project.
+- Centralized portfolio data and reusable project pages with optional galleries and development updates.
+- An interactive pixel-art snowcat with a hidden keyboard game.
+- Localized search and sharing metadata, structured data and an automatically generated sitemap.
+- Static HTML with no advertising tracking.
+
+## Technology
+
+Astro generates static HTML from reusable components and typed project data. TypeScript defines the content models, JavaScript handles interactions and native CSS provides responsive layouts and reduced-motion styles.
+
+## Local development
+
+Use Node.js and npm. From the repository root, install dependencies and start the development server.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Build the static site into `dist/` and preview that build locally.
 
-## 🚀 Project Structure
+```sh
+npm run build
+npm run preview
+```
 
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+public/          Static files copied directly into the build
+src/
+├── components/  Navigation, collections, project pages and metadata
+├── content/     Bilingual copy, project data and shared types
+├── layouts/     Shared HTML layout and mascot markup
+├── pages/       Localized routes, redirects, sitemap and robots.txt
+├── scripts/     Mascot, drawer and keyboard controls
+└── styles/      Global CSS
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Content maintenance
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| File | Purpose |
+| --- | --- |
+| `src/content/portfolio.ts` | Professional work and archive records |
+| `src/content/lab.ts` | Independent projects, development status and currently building list |
+| `src/content/beyond.ts` | Creative projects and collections |
+| `src/content/project.ts` | Shared project, image and update types |
+| `src/content/studio.js` | Studio services, introduction and contact copy |
+| `src/content/seo.ts` | Localized metadata and indexable sitemap paths |
+| `src/content/ratrak-dialogue.js` | Mascot dialogue by interaction and language |
 
-Any static assets, like images, can be placed in the `public/` directory.
+Keep IDs stable and edit both `sk` and `en` together. Use `description` for listings and `detail` for longer project copy. Set `published` only after approval. Use `featured` for homepage previews and `currentlyBuilding` for active Lab work. Development status is independent of publication.
 
-## 🧞 Commands
+For Lab and Beyond the code, set `navigation` to `internal` for a detail page, `external` for an approved `publicApp` URL or `listing` for an unlinked entry.
 
-All commands are run from the root of the project, from a terminal:
+Import approved local images with bilingual alt text and optional captions. Add dated updates with localized titles, descriptions and optional images. Keep private originals outside the repository and drafts out of `public/`.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Deployment
 
-## 👀 Want to learn more?
+The static site is deployed manually to Websupport using the contents of `dist/`. See the [release checklist](RELEASE.md) for approval, backup, upload, verification, rollback and monthly maintenance.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Author
+
+Lucia — Ratrak
